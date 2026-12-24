@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V8 Player" />
-  <link id="pwaManifestLink" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Local Music Player – V8</title>
   <style>
     /* ============================================================
@@ -2924,132 +2925,15 @@
       el.progressSlider.addEventListener('pointerup', commitSeek);
 
       /* ============================================================
-         PWA BOOTSTRAP (MANIFEST, SERVICE WORKER & WAKE LOCK)
+         PWA BOOTSTRAP (SERVICE WORKER & WAKE LOCK)
          ============================================================ */
-      function buildPwaIconDataUrl(size) {
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const g = c.getContext('2d');
-        const bgGrad = g.createLinearGradient(0, 0, size, size);
-        bgGrad.addColorStop(0, '#141926');
-        bgGrad.addColorStop(1, '#090b10');
-        g.fillStyle = bgGrad;
-        g.fillRect(0, 0, size, size);
-
-        const pad = Math.round(size * 0.08);
-        const r = Math.round(size * 0.22);
-        g.strokeStyle = 'rgba(99, 102, 241, 0.35)';
-        g.lineWidth = Math.max(2, Math.round(size * 0.015));
-        g.beginPath();
-        g.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
-        g.stroke();
-
-        const noteGrad = g.createLinearGradient(0, size * 0.22, 0, size * 0.78);
-        noteGrad.addColorStop(0, '#fbbf24');
-        noteGrad.addColorStop(1, '#f59e0b');
-        g.fillStyle = noteGrad;
-        g.strokeStyle = noteGrad;
-
-        const stemW = Math.max(4, Math.round(size * 0.055));
-        const leftX = Math.round(size * 0.36);
-        const rightX = Math.round(size * 0.64);
-        const topY = Math.round(size * 0.26);
-        const botY = Math.round(size * 0.63);
-
-        g.lineWidth = stemW;
-        g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(leftX + stemW * 0.45, botY);
-        g.lineTo(leftX + stemW * 0.45, topY);
-        g.lineTo(rightX + stemW * 0.45, topY - Math.round(size * 0.04));
-        g.lineTo(rightX + stemW * 0.45, botY - Math.round(size * 0.03));
-        g.stroke();
-
-        const rx = Math.round(size * 0.115);
-        const ry = Math.round(size * 0.085);
-        g.beginPath();
-        g.ellipse(leftX - rx * 0.2, botY, rx, ry, -0.25, 0, Math.PI * 2);
-        g.fill();
-
-        g.beginPath();
-        g.ellipse(rightX - rx * 0.2, botY - Math.round(size * 0.03), rx, ry, -0.25, 0, Math.PI * 2);
-        g.fill();
-
-        return c.toDataURL('image/png');
-      }
-
-      function setupPwaManifest() {
-        try {
-          const linkEl = document.getElementById('pwaManifestLink');
-          if (!linkEl) return;
-          const icon192 = buildPwaIconDataUrl(192);
-          const icon512 = buildPwaIconDataUrl(512);
-          const startUrl = window.location.href;
-          const manifest = {
-            id: startUrl,
-            name: 'Local Music Player – V8',
-            short_name: 'V8 Player',
-            description: 'Local MP3 party & cue player with dual-deck crossfade and 5-band EQ.',
-            start_url: startUrl,
-            scope: './',
-            display: 'standalone',
-            orientation: 'any',
-            background_color: '#090b10',
-            theme_color: '#090b10',
-            icons: [
-              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          linkEl.href = URL.createObjectURL(blob);
-        } catch (err) {
-          console.warn('PWA manifest setup skipped:', err);
-        }
-      }
-
       function setupPwaServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
         if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
           return;
         }
         try {
-          const swCode = `
-            const CACHE_NAME = 'lmp-v8-pwa-v1';
-            self.addEventListener('install', (event) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (event) => {
-              event.waitUntil(
-                caches.keys().then((keys) => Promise.all(
-                  keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-                )).then(() => self.clients.claim())
-              );
-            });
-            self.addEventListener('fetch', (event) => {
-              const req = event.request;
-              if (req.method !== 'GET') return;
-              const url = new URL(req.url);
-              if (url.origin !== self.location.origin) return;
-              if (url.protocol === 'blob:' || url.protocol === 'data:') return;
-              event.respondWith(
-                caches.match(req).then((cached) => {
-                  const networkFetch = fetch(req).then((res) => {
-                    if (res && res.status === 200 && res.type === 'basic') {
-                      const copy = res.clone();
-                      caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-                    }
-                    return res;
-                  }).catch(() => cached);
-                  return cached || networkFetch;
-                })
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl, { scope: './' }).catch((err) => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
             console.warn('Service worker registration skipped:', err);
           });
         } catch (err) {
@@ -3076,7 +2960,6 @@
         }
       });
 
-      setupPwaManifest();
       setupPwaServiceWorker();
 
       /* ============================================================
