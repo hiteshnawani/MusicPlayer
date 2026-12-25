@@ -1,25 +1,24 @@
 {
-  "id": "/MusicPlayer/",
-  "name": "Local Music Player – V8",
-  "short_name": "V8 Player",
-  "description": "Local MP3 party & cue player with dual-deck crossfade and 5-band EQ.",
-  "start_url": "/MusicPlayer/",
-  "scope": "/MusicPlayer/",
+  "name": "Local Music Player V9.3",
+  "short_name": "Music Player",
+  "description": "Offline local MP3 player with cue trimming, dual-deck crossfade, 5-band EQ, and party overlay.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#090b10",
   "theme_color": "#090b10",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090b10'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23171b27' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M84 62v58.5a18 18 0 1 1-10-16.1V72l52-10v48.5a18 18 0 1 1-10-16.1V72L84 78.2z' fill='%23f59e0b'/%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23090b10'/%3E%3Ccircle cx='256' cy='256' r='180' fill='%23171b27' stroke='%23f59e0b' stroke-width='16'/%3E%3Cpath d='M224 166v156a48 48 0 1 1-26-42.8V192l138-26v128a48 48 0 1 1-26-42.8V192L224 208.5z' fill='%23f59e0b'/%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]

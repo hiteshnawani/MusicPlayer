@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Local Music Player – V9.3</title>
   <meta name="theme-color" content="#090b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="V8 Player" />
+  <meta name="apple-mobile-web-app-title" content="Music Player" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Local Music Player – V8</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090b10'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23171b27' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M84 62v58.5a18 18 0 1 1-10-16.1V72l52-10v48.5a18 18 0 1 1-10-16.1V72L84 78.2z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090b10'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23171b27' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M84 62v58.5a18 18 0 1 1-10-16.1V72l52-10v48.5a18 18 0 1 1-10-16.1V72L84 78.2z' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <style>
     /* ============================================================
        DESIGN TOKENS & RESET (Zero External Dependencies)
@@ -721,6 +722,76 @@
     }
     .select-wrap select option { background: var(--bg-elevated); color: var(--text-primary); }
 
+    /* V9: Slim Shuffle Prefix Dropdown (value hidden when closed) */
+    .shuffle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .shuffle-group .ctrl-btn {
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+    .shuffle-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 30px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      border: 1px solid var(--border-strong);
+      border-left: none;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .shuffle-select-wrap:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .shuffle-select-wrap.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+    .shuffle-select-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .shuffle-select-native option {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .toast.loading {
+      border-color: rgba(6, 182, 212, 0.55);
+      background: #10212b;
+      color: #a5f3fc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast-spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(165, 243, 252, 0.3);
+      border-top-color: #67e8f9;
+      border-radius: 50%;
+      animation: lmpSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes lmpSpin {
+      to { transform: rotate(360deg); }
+    }
+
     /* ============================================================
        CUSTOM EQ HERTZ BAND PANEL
        ============================================================ */
@@ -1088,7 +1159,7 @@
   <div class="app-shell">
     <!-- 1. TOP BAR: SINGLE FOLDER, PICK MP3s, MANUAL REFRESH, SORT -->
     <header class="top-bar">
-      <button id="btnOpenOverlay" type="button" class="btn btn-icon" title="Open Now Playing Overlay (tap overlay 4 times to close)">
+      <button id="btnOpenOverlay" type="button" class="btn btn-icon" title="Open Now Playing Overlay (double-click overlay to close)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
       </button>
       <button id="btnSelectFolder" type="button" class="btn btn-primary" title="Select or change local music folder">
@@ -1276,9 +1347,23 @@
           <span id="repeatOneBadge" class="repeat-badge" style="display:none;">1</span>
         </button>
 
-        <button id="btnShuffle" type="button" class="ctrl-btn" title="Shuffle">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        </button>
+        <div class="shuffle-group">
+          <button id="btnShuffle" type="button" class="ctrl-btn" title="Shuffle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <div id="shuffleSelectWrap" class="shuffle-select-wrap" title="Shuffle prefix filter">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <select id="selectShuffleMode" class="shuffle-select-native" aria-label="Shuffle prefix filter">
+              <option value="All">All</option>
+              <option value="4-5-4X-5X">4-5-4X-5X</option>
+              <option value="4X-5X">4X-5X</option>
+              <option value="4-5">4-5</option>
+              <option value="3-4-5-3X-4X-5X">3-4-5-3X-4X-5X</option>
+              <option value="3-4-5">3-4-5</option>
+              <option value="3X-4X-5X">3X-4X-5X</option>
+            </select>
+          </div>
+        </div>
 
         <label class="select-wrap" title="Crossfade duration (auto & manual)">
           <span class="select-label">Fade</span>
@@ -1337,8 +1422,8 @@
       /* ============================================================
          1. CONSTANTS & EQ PRESETS (ANDROID-AUDIBLE CURVES)
          ============================================================ */
-      const STORAGE_KEY = 'lmp_v8_settings';
-      const IDB_NAME = 'LocalMusicPlayerV8DB';
+      const STORAGE_KEY = 'lmp_v7_settings';
+      const IDB_NAME = 'LocalMusicPlayerV7DB';
       const IDB_STORE = 'handles';
       const IDB_KEY = 'singleFolderHandle';
 
@@ -1391,6 +1476,7 @@
 
         playbackMode: 'trimmed',
         shuffle: false,
+        shuffleFilter: '4-5-4X-5X',
         shufflePlayed: new Set(),
         nextShuffleId: null,
         repeatMode: 'off',
@@ -1458,6 +1544,8 @@
         btnRepeat: document.getElementById('btnRepeat'),
         repeatOneBadge: document.getElementById('repeatOneBadge'),
         btnShuffle: document.getElementById('btnShuffle'),
+        selectShuffleMode: document.getElementById('selectShuffleMode'),
+        shuffleSelectWrap: document.getElementById('shuffleSelectWrap'),
         selectCrossfade: document.getElementById('selectCrossfade'),
         selectEQ: document.getElementById('selectEQ'),
         btnToggleEQPanel: document.getElementById('btnToggleEQPanel'),
@@ -1644,6 +1732,7 @@
             playbackMode: state.playbackMode,
             sortMode: state.sortMode,
             shuffle: state.shuffle,
+            shuffleFilter: state.shuffleFilter,
             repeatMode: state.repeatMode,
             crossfadeSec: state.crossfadeSec,
             eqPreset: state.eqPreset,
@@ -1657,12 +1746,15 @@
 
       function loadSettings() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('lmp_v7_settings');
+          const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const d = JSON.parse(raw);
           if (['trimmed', 'full'].includes(d.playbackMode)) state.playbackMode = d.playbackMode;
           if (['desc', 'asc', 'manual'].includes(d.sortMode)) state.sortMode = d.sortMode;
           if (typeof d.shuffle === 'boolean') state.shuffle = d.shuffle;
+          if (['All', '4-5-4X-5X', '4X-5X', '4-5', '3-4-5-3X-4X-5X', '3-4-5', '3X-4X-5X'].includes(d.shuffleFilter)) {
+            state.shuffleFilter = d.shuffleFilter;
+          }
           if (['off', 'all', 'one'].includes(d.repeatMode)) state.repeatMode = d.repeatMode;
           if (VALID_CROSSFADES.includes(Number(d.crossfadeSec))) state.crossfadeSec = Number(d.crossfadeSec);
           if (Array.isArray(d.customEQGains) && d.customEQGains.length === 5) {
@@ -1734,6 +1826,32 @@
           div.style.transition = 'opacity 0.2s';
           setTimeout(() => div.remove(), 220);
         }, duration);
+      }
+
+      let activeLoadingToastEl = null;
+      function showLoadingToast(msg = 'Loading songs in progress...') {
+        if (!activeLoadingToastEl) {
+          const div = document.createElement('div');
+          div.className = 'toast loading';
+          const spinner = document.createElement('span');
+          spinner.className = 'toast-spinner';
+          const text = document.createElement('span');
+          text.className = 'toast-loading-text';
+          text.textContent = msg;
+          div.append(spinner, text);
+          el.toastArea.appendChild(div);
+          activeLoadingToastEl = div;
+        } else {
+          const text = activeLoadingToastEl.querySelector('.toast-loading-text');
+          if (text) text.textContent = msg;
+        }
+      }
+
+      function hideLoadingToast() {
+        if (activeLoadingToastEl) {
+          activeLoadingToastEl.remove();
+          activeLoadingToastEl = null;
+        }
       }
 
       function formatTime(sec) {
@@ -1821,7 +1939,7 @@
 
       function replacePlaylist(files, label) {
         const mp3s = files.filter(f => f.name.toLowerCase().endsWith('.mp3') || f.type.startsWith('audio/'));
-        if (mp3s.length === 0) { showToast('No MP3/audio files found in selection.', 'error'); return; }
+        if (mp3s.length === 0) { hideLoadingToast(); showToast('No MP3/audio files found in selection.', 'error'); return; }
 
         cancelTransition();
         stopPlayback(true);
@@ -1856,6 +1974,7 @@
         updateFolderUI();
         updateCountBadge();
         renderPlaylist();
+        hideLoadingToast();
         showToast(`Loaded ${nextTracks.length} track${nextTracks.length === 1 ? '' : 's'}.`, 'success');
       }
 
@@ -1913,9 +2032,28 @@
       }
 
       async function readFolderHandle(handle, isRefresh) {
+        let perm = 'prompt';
+        try {
+          if (handle && typeof handle.queryPermission === 'function') {
+            perm = await handle.queryPermission({ mode: 'read' });
+          }
+        } catch {
+          perm = 'prompt';
+        }
+        if (perm !== 'granted') {
+          state.needsPermission = true;
+          updateFolderUI();
+          return;
+        }
+
+        let toastShown = false;
         try {
           const files = [];
           for await (const entry of handle.values()) {
+            if (!toastShown) {
+              showLoadingToast(isRefresh ? 'Refreshing songs in progress...' : 'Loading songs in progress...');
+              toastShown = true;
+            }
             if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.mp3')) {
               files.push(await entry.getFile());
             }
@@ -1928,6 +2066,8 @@
           state.needsPermission = true;
           updateFolderUI();
           showToast('Folder permission expired. Please reconnect or reselect.', 'error');
+        } finally {
+          hideLoadingToast();
         }
       }
 
@@ -2073,13 +2213,22 @@
         el.timeEnd.textContent = formatTime(bounds.end);
       }
 
-      function startsWith4Or5(track) {
+      function matchesShuffleFilter(track, filter) {
         if (!track) return false;
-        const orig = (track.originalName || '').trim();
-        if (/^[45](?![0-9])/i.test(orig)) return true;
-        const clean = (track.cleanTitle || '').trim();
-        if (/^[45](?![0-9])/i.test(clean)) return true;
-        return false;
+        if (!filter || filter === 'All') return true;
+        const tokens = filter.split('-').map(t => t.trim().toUpperCase()).filter(Boolean);
+        if (tokens.length === 0) return true;
+        const orig = (track.originalName || '').trim().toUpperCase();
+        const clean = (track.cleanTitle || '').trim().toUpperCase();
+        const rating = (track.parsedMeta && track.parsedMeta.rating ? track.parsedMeta.rating.toUpperCase() : '');
+        return tokens.some((tok) => {
+          if (rating === tok) return true;
+          if (tok.endsWith('X')) {
+            return orig.startsWith(tok) || clean.startsWith(tok);
+          }
+          const re = new RegExp(`^${tok}(?![0-9X])`, 'i');
+          return re.test(orig) || re.test(clean);
+        });
       }
 
       function pickShuffleNextIndex(manual = false) {
@@ -2088,15 +2237,16 @@
 
         if (state.nextShuffleId) {
           const savedIdx = state.tracks.findIndex(t => t.id === state.nextShuffleId);
-          if (savedIdx !== -1 && savedIdx !== state.currentIndex && !state.shufflePlayed.has(state.tracks[savedIdx].id)) {
+          if (savedIdx !== -1 && savedIdx !== state.currentIndex && !state.shufflePlayed.has(state.tracks[savedIdx].id) && matchesShuffleFilter(state.tracks[savedIdx], state.shuffleFilter)) {
             return savedIdx;
           }
           state.nextShuffleId = null;
         }
 
+        const filter = state.shuffleFilter || 'All';
         const preferredIndices = [];
         for (let i = 0; i < len; i++) {
-          if (startsWith4Or5(state.tracks[i])) preferredIndices.push(i);
+          if (matchesShuffleFilter(state.tracks[i], filter)) preferredIndices.push(i);
         }
 
         const pool = preferredIndices.length > 0
@@ -2174,6 +2324,7 @@
         el.nowTitle.textContent = track.originalName;
         updateOverlayInfo();
         renderPlaylist();
+        scrollCurrentTrackIntoView();
 
         const onReady = async () => {
           deck.removeEventListener('loadedmetadata', onReady);
@@ -2189,7 +2340,6 @@
               state.isPlaying = true;
               updatePlayPauseUI();
               startMonitorLoop();
-              requestScreenWakeLock();
             } catch {
               showToast(`Unable to play: ${track.originalName}`, 'error');
               state.isPlaying = false;
@@ -2286,6 +2436,7 @@
             updateActiveTimeline(inTrack, inDeck.duration, inBounds.start);
             updateOverlayInfo();
             renderPlaylist();
+            scrollCurrentTrackIntoView();
           }, effectiveFade * 1000);
         };
 
@@ -2332,6 +2483,13 @@
       /* ============================================================
          9. UI RENDERING
          ============================================================ */
+      function scrollCurrentTrackIntoView() {
+        const playingRow = el.playlistBody.querySelector('.track-row.playing');
+        if (playingRow && typeof playingRow.scrollIntoView === 'function') {
+          playingRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
       function updateOverlayInfo() {
         if (!el.ovSongTitle || !el.ovNextName) return;
         const cur = state.currentIndex >= 0 ? state.tracks[state.currentIndex] : null;
@@ -2388,6 +2546,12 @@
 
       function updateShuffleRepeatUI() {
         el.btnShuffle.classList.toggle('active', state.shuffle);
+        el.btnShuffle.title = state.shuffle ? `Shuffle: On (${state.shuffleFilter})` : `Shuffle: Off (${state.shuffleFilter})`;
+        if (el.shuffleSelectWrap) {
+          el.shuffleSelectWrap.classList.toggle('active', state.shuffle);
+          el.shuffleSelectWrap.title = `Shuffle filter: ${state.shuffleFilter}`;
+        }
+        if (el.selectShuffleMode) el.selectShuffleMode.value = state.shuffleFilter;
         el.btnRepeat.classList.toggle('active', state.repeatMode !== 'off');
         el.repeatOneBadge.style.display = state.repeatMode === 'one' ? 'flex' : 'none';
         el.btnRepeat.title = { off: 'Repeat: Off', all: 'Repeat: All', one: 'Repeat: One' }[state.repeatMode];
@@ -2766,7 +2930,6 @@
             state.isPlaying = true;
             updatePlayPauseUI();
             startMonitorLoop();
-            requestScreenWakeLock();
           } catch { showToast('Unable to resume playback.', 'error'); }
         }
       });
@@ -2791,7 +2954,18 @@
         updateShuffleRepeatUI();
         saveSettings();
         updateOverlayInfo();
-        showToast(state.shuffle ? 'Shuffle on (4/5 priority).' : 'Shuffle off.');
+        showToast(state.shuffle ? `Shuffle on (${state.shuffleFilter}).` : 'Shuffle off.');
+      });
+
+      el.selectShuffleMode.addEventListener('change', (e) => {
+        state.shuffleFilter = e.target.value;
+        state.shufflePlayed.clear();
+        state.nextShuffleId = null;
+        if (state.shuffle && state.currentIndex >= 0) state.shufflePlayed.add(state.tracks[state.currentIndex].id);
+        updateShuffleRepeatUI();
+        saveSettings();
+        updateOverlayInfo();
+        showToast(`Shuffle filter: ${state.shuffleFilter}`);
       });
 
       el.btnRepeat.addEventListener('click', () => {
@@ -2925,44 +3099,6 @@
       el.progressSlider.addEventListener('pointerup', commitSeek);
 
       /* ============================================================
-         PWA BOOTSTRAP (SERVICE WORKER & WAKE LOCK)
-         ============================================================ */
-      function setupPwaServiceWorker() {
-        if (!('serviceWorker' in navigator)) return;
-        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-          return;
-        }
-        try {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-            console.warn('Service worker registration skipped:', err);
-          });
-        } catch (err) {
-          console.warn('Service worker setup skipped:', err);
-        }
-      }
-
-      let wakeLockSentinel = null;
-      async function requestScreenWakeLock() {
-        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-        try {
-          if (!wakeLockSentinel) {
-            wakeLockSentinel = await navigator.wakeLock.request('screen');
-            wakeLockSentinel.addEventListener('release', () => {
-              wakeLockSentinel = null;
-            });
-          }
-        } catch {}
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.isPlaying) {
-          requestScreenWakeLock();
-        }
-      });
-
-      setupPwaServiceWorker();
-
-      /* ============================================================
          12. BOOT (NO AUTO-REFRESH OR POLLING)
          ============================================================ */
       function init() {
@@ -2982,6 +3118,14 @@
 
       init();
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('Service Worker registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
