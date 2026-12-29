@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Local Music Player – V9.4</title>
-  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#090b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MusicPlayer" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Hitzzz Player" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Hitzzz Music Player – V9.7</title>
   <style>
     /* ============================================================
        DESIGN TOKENS & RESET (Zero External Dependencies)
@@ -673,6 +674,7 @@
     .ctrl-btn.play-main {
       width: 38px;
       height: 38px;
+      margin: 0 10px;
       background: var(--amber);
       color: #090b10;
       box-shadow: 0 2px 12px rgba(245, 158, 11, 0.35);
@@ -1059,6 +1061,17 @@
     }
     .party-overlay.open { display: flex; }
 
+    .ov-brand-title {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.75), 0 0 36px rgba(245, 158, 11, 0.45), 0 4px 12px rgba(0, 0, 0, 0.8);
+      line-height: 1.1;
+      margin-bottom: -6px;
+    }
+
     .ov-kicker {
       font-size: clamp(13px, 1.8vw, 18px);
       font-weight: 800;
@@ -1139,6 +1152,54 @@
     }
     .ov-next-btn:hover { filter: brightness(1.08); box-shadow: 0 12px 34px rgba(245, 158, 11, 0.5); }
     .ov-next-btn:active { transform: scale(0.96); }
+
+    .ov-btn-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ov-skip-next-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 58px;
+      padding: 0 32px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s, background 0.14s, border-color 0.14s, color 0.14s;
+      flex-shrink: 0;
+    }
+    .ov-skip-next-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--amber-hover);
+    }
+    .ov-skip-next-btn:active { transform: scale(0.94); }
+
+    /* V9.5: Main Screen Skip-Next button spacing */
+    .btn-skip-next-main {
+      margin: 0 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .btn-skip-next-main:hover {
+      background: var(--bg-hover);
+      border-color: #465170;
+      color: var(--amber-hover);
+    }
 
     .ov-next-card {
       width: 100%;
@@ -1396,6 +1457,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
         </button>
 
+        <button id="btnSkipNext" type="button" class="ctrl-btn btn-skip-next-main" title="Skip the Up Next song (queue another)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm10-12v12h2V6h-2zm4 0v12h2V6h-2z"/></svg>
+        </button>
+
         <button id="btnRepeat" type="button" class="ctrl-btn" title="Repeat: Off">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
           <span id="repeatOneBadge" class="repeat-badge" style="display:none;">1</span>
@@ -1471,14 +1536,21 @@
 
   <!-- V7 ENHANCED NOW PLAYING OVERLAY -->
   <div id="partyOverlay" class="party-overlay">
+    <div class="ov-brand-title">DJ Hitzzz</div>
     <div class="ov-kicker">Now Playing</div>
     <div id="ovSongTitle" class="ov-song-title">No track playing</div>
     <div id="ovRemaining" class="ov-remaining">--:--</div>
     <div id="ovFadeStatus" class="ov-fade-status" aria-live="polite"></div>
-    <button id="ovBtnNext" type="button" class="ov-next-btn">
-      <span>Next Song</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-    </button>
+    <div class="ov-btn-row">
+      <button id="ovBtnNext" type="button" class="ov-next-btn">
+        <span>Next Song</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button id="ovBtnSkipNext" type="button" class="ov-skip-next-btn" title="Skip the Up Next song (double-click)">
+        <span>Skip Next</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm10-12v12h2V6h-2zm4 0v12h2V6h-2z"/></svg>
+      </button>
+    </div>
     <div class="ov-next-card">
       <div class="ov-next-label">Up Next</div>
       <div id="ovNextName" class="ov-next-name">—</div>
@@ -1497,8 +1569,8 @@
       /* ============================================================
          1. CONSTANTS & EQ PRESETS (ANDROID-AUDIBLE CURVES)
          ============================================================ */
-      const STORAGE_KEY = 'lmp_v7_settings';
-      const IDB_NAME = 'LocalMusicPlayerV7DB';
+      const STORAGE_KEY = 'hitzzz_v9_7_settings';
+      const IDB_NAME = 'HitzzzMusicPlayerV9_7DB';
       const IDB_STORE = 'handles';
       const IDB_KEY = 'singleFolderHandle';
 
@@ -1617,6 +1689,7 @@
         iconPlay: document.getElementById('iconPlay'),
         iconPause: document.getElementById('iconPause'),
         btnNext: document.getElementById('btnNext'),
+        btnSkipNext: document.getElementById('btnSkipNext'),
         btnRepeat: document.getElementById('btnRepeat'),
         repeatOneBadge: document.getElementById('repeatOneBadge'),
         btnShuffle: document.getElementById('btnShuffle'),
@@ -1638,6 +1711,7 @@
         ovRemaining: document.getElementById('ovRemaining'),
         ovFadeStatus: document.getElementById('ovFadeStatus'),
         ovBtnNext: document.getElementById('ovBtnNext'),
+        ovBtnSkipNext: document.getElementById('ovBtnSkipNext'),
         ovNextName: document.getElementById('ovNextName'),
         ovVolumeSlider: document.getElementById('ovVolumeSlider'),
         ovVolumePct: document.getElementById('ovVolumePct'),
@@ -2400,6 +2474,65 @@
         return (state.repeatMode === 'all' || manual) ? 0 : -1;
       }
 
+      function skipUpNextSong() {
+        const len = state.tracks.length;
+        if (len === 0) return;
+        const skippedIdx = getNextIndex(true);
+        if (skippedIdx === -1) return;
+        const skippedTrack = state.tracks[skippedIdx];
+
+        if (state.queuedNextId === skippedTrack.id) {
+          state.queuedNextId = null;
+          renderPlaylist();
+          updateOverlayInfo();
+          const nextIdx = getNextIndex(true);
+          const nextTrack = nextIdx >= 0 ? state.tracks[nextIdx] : null;
+          showToast(
+            nextTrack
+              ? `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName} → Up Next: ${nextTrack.cleanTitle || nextTrack.originalName}`
+              : `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName}`
+          );
+          return;
+        }
+
+        if (state.shuffle) {
+          state.shufflePlayed.add(skippedTrack.id);
+          state.nextShuffleId = null;
+          const nextIdx = pickShuffleNextIndex(true);
+          updateOverlayInfo();
+          const nextTrack = nextIdx >= 0 ? state.tracks[nextIdx] : null;
+          showToast(
+            nextTrack
+              ? `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName} → Up Next: ${nextTrack.cleanTitle || nextTrack.originalName}`
+              : `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName}`
+          );
+          return;
+        }
+
+        // Sequential (shuffle off): move the skipped track right after the following track so the order advances cleanly
+        if (len <= 2) {
+          showToast('Only 2 tracks in playlist — nothing else to swap in.');
+          return;
+        }
+        const currentId = state.currentIndex >= 0 ? state.tracks[state.currentIndex]?.id : null;
+        const [removed] = state.tracks.splice(skippedIdx, 1);
+        const afterNextIdx = skippedIdx < state.tracks.length ? skippedIdx + 1 : state.tracks.length;
+        state.tracks.splice(afterNextIdx, 0, removed);
+        if (currentId) state.currentIndex = state.tracks.findIndex(t => t.id === currentId);
+        state.sortMode = 'manual';
+        updateSortUI();
+        saveSettings();
+        renderPlaylist();
+        updateOverlayInfo();
+        const nextIdx = getNextIndex(true);
+        const nextTrack = nextIdx >= 0 ? state.tracks[nextIdx] : null;
+        showToast(
+          nextTrack
+            ? `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName} → Up Next: ${nextTrack.cleanTitle || nextTrack.originalName}`
+            : `Skipped: ${skippedTrack.cleanTitle || skippedTrack.originalName}`
+        );
+      }
+
       function getPrevIndex() {
         const len = state.tracks.length;
         if (len === 0) return -1;
@@ -3061,6 +3194,12 @@
         if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, state.crossfadeSec > 0);
       });
 
+      if (el.btnSkipNext) {
+        el.btnSkipNext.addEventListener('click', () => {
+          skipUpNextSong();
+        });
+      }
+
       el.btnPrev.addEventListener('click', () => {
         if (state.tracks.length === 0) return;
         const prevIdx = getPrevIndex();
@@ -3114,7 +3253,7 @@
       }
 
       el.partyOverlay.addEventListener('click', (e) => {
-        if (e.target.closest('#ovBtnNext') || e.target.closest('#ovVolumeSlider')) return;
+        if (e.target.closest('#ovBtnNext') || e.target.closest('#ovBtnSkipNext') || e.target.closest('#ovVolumeSlider')) return;
         ovTapCount += 1;
         if (ovTapTimer) clearTimeout(ovTapTimer);
         if (ovTapCount >= 4) {
@@ -3155,6 +3294,26 @@
         ovNextLastTapTime = 0;
         triggerOverlayNextSong();
       });
+
+      let ovSkipNextLastTapTime = 0;
+      if (el.ovBtnSkipNext) {
+        el.ovBtnSkipNext.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const now = Date.now();
+          if (now - ovSkipNextLastTapTime <= 450) {
+            ovSkipNextLastTapTime = 0;
+            skipUpNextSong();
+          } else {
+            ovSkipNextLastTapTime = now;
+          }
+        });
+
+        el.ovBtnSkipNext.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          ovSkipNextLastTapTime = 0;
+          skipUpNextSong();
+        });
+      }
 
       el.ovVolumeSlider.addEventListener('input', (e) => {
         initAudioGraph();
@@ -3242,11 +3401,17 @@
       init();
     })();
   </script>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .catch((err) => console.warn('SW registration failed:', err));
+          .then((reg) => {
+            console.log('Hitzzz PWA Service Worker registered:', reg.scope);
+          })
+          .catch((err) => {
+            console.warn('Service Worker registration failed:', err);
+          });
       });
     }
   </script>
