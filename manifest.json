@@ -1,7 +1,7 @@
 {
   "name": "Hitzzz Music Player V9.9",
   "short_name": "Hitzzz Player",
-  "description": "Hitzzz Music Player V9.9 Progressive Web App with dual-deck crossfade, EQ presets, and local folder playback.",
+  "description": "Hitzzz Music Player V9.9 PWA with dual-deck crossfade, 5-band equalizer, volume leveling, and local folder playback.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -17,19 +17,19 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
