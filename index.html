@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hitzzz Music Player – V9.9 PWA</title>
   <meta name="theme-color" content="#090b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,8 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Hitzzz Player" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Hitzzz Music Player – V9.7</title>
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <style>
     /* ============================================================
        DESIGN TOKENS & RESET (Zero External Dependencies)
@@ -135,18 +135,47 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      height: 26px;
+      height: 24px;
       padding: 0 9px;
       border-radius: var(--radius-full);
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
-      max-width: 210px;
+      max-width: 180px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .count-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .eq-select-wrap {
+      width: 78px;
+      padding: 0 5px;
+      overflow: hidden;
+    }
+    .eq-select-wrap select {
+      width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+    .btn-eq-compact {
+      height: 30px;
+      min-width: 34px;
+      width: 34px;
+      padding: 0;
+      font-size: 11px;
+    }
+    .btn-sort-compact {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
     }
     .folder-chip.needs-perm {
       border-color: rgba(245, 158, 11, 0.65);
@@ -307,7 +336,7 @@
 
     .col-idx { width: 34px; text-align: center !important; }
     .col-title { width: auto; }
-    .col-actions { width: 158px; text-align: right !important; }
+    .col-actions { width: 122px; text-align: right !important; }
 
     .track-row {
       border-bottom: 1px solid rgba(34, 40, 57, 0.6);
@@ -1259,7 +1288,7 @@
        RESPONSIVE (Android Chrome / Samsung Internet / Small screens)
        ============================================================ */
     @media (max-width: 640px) {
-      .col-actions { width: 144px; }
+      .col-actions { width: 112px; }
       .act-btn { width: 23px; height: 24px; }
       .drag-handle { width: 16px; }
       .track-title { font-size: 11.5px; }
@@ -1277,30 +1306,24 @@
       <button id="btnOpenOverlay" type="button" class="btn btn-icon" title="Open Now Playing Overlay (double-click overlay to close)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
       </button>
-      <button id="btnSelectFolder" type="button" class="btn btn-primary" title="Select or change local music folder">
+      <button id="btnSelectFolder" type="button" class="btn btn-primary" style="min-width:0;padding:0 10px;" title="Select or change local music folder">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <span id="folderBtnLabel">Select Music</span>
+        <span id="folderBtnLabel">Folder</span>
       </button>
 
-      <button id="btnPickFiles" type="button" class="btn" title="Pick MP3 files directly (Android fallback)">
-        Pick MP3s
+      <button id="btnPickFiles" type="button" class="btn" style="min-width:0;padding:0 10px;" title="Pick MP3 files directly (Android fallback)">
+        MP3
       </button>
-
-      <div id="folderChip" class="folder-chip" style="display:none;" title="Currently selected folder">
-        <span id="folderChipName"></span>
-        <span id="folderPermBadge" class="folder-chip-perm" style="display:none;">Reconnect</span>
-      </div>
 
       <button id="btnRefresh" type="button" class="btn btn-icon" title="Refresh selected folder (manual only)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
       </button>
 
-      <button id="btnSort" type="button" class="btn" title="Toggle Descending / Ascending natural sort">
-        <span id="sortLabel">Z–A (9→0)</span>
-        <svg id="sortArrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      <button id="btnSort" type="button" class="btn btn-sort-compact" title="Toggle Descending / Ascending natural sort">
+        <svg id="sortArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
 
-      <label class="select-wrap" title="Equalizer preset">
+      <label class="select-wrap eq-select-wrap" title="Equalizer preset">
         <select id="selectEQ">
           <option value="Flat">Flat</option>
           <option value="Custom">Custom</option>
@@ -1324,10 +1347,16 @@
         </select>
       </label>
 
-      <button id="btnToggleEQPanel" type="button" class="btn" style="height:30px;padding:0 8px;font-size:11.5px;" title="Toggle Custom Equalizer Hertz Bands">EQ</button>
+      <button id="btnToggleEQPanel" type="button" class="btn btn-eq-compact" title="Toggle Custom Equalizer Hertz Bands">EQ</button>
 
       <div class="top-spacer"></div>
-      <span id="trackCountBadge" class="count-badge">0 tracks</span>
+      <div class="count-row">
+        <div id="folderChip" class="folder-chip" style="display:none;" title="Currently selected folder">
+          <span id="folderChipName"></span>
+          <span id="folderPermBadge" class="folder-chip-perm" style="display:none;">Reconnect</span>
+        </div>
+        <span id="trackCountBadge" class="count-badge">0 tracks</span>
+      </div>
 
       <!-- Hidden file inputs for Android Chrome / Samsung Internet fallback -->
       <input id="inputDirFallback" class="hidden-input" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg,audio/*" />
@@ -1392,8 +1421,8 @@
           Select a local music folder or pick MP3 files. Everything stays on your device. Double-click a track to play; double-click Up/Down icons to reorder.
         </div>
         <div class="empty-actions">
-          <button id="btnEmptyFolder" type="button" class="btn btn-primary">Select Music</button>
-          <button id="btnEmptyFiles" type="button" class="btn">Pick MP3s</button>
+          <button id="btnEmptyFolder" type="button" class="btn btn-primary">Folder</button>
+          <button id="btnEmptyFiles" type="button" class="btn">MP3</button>
         </div>
       </div>
 
@@ -1477,6 +1506,8 @@
               <option value="4-5-4X-5X">4-5-4X-5X</option>
               <option value="4X-5X">4X-5X</option>
               <option value="4-5">4-5</option>
+              <option value="4-4X">4-4X</option>
+              <option value="5-5X">5-5X</option>
               <option value="3-4-5-3X-4X-5X">3-4-5-3X-4X-5X</option>
               <option value="3-4-5">3-4-5</option>
               <option value="3X-4X-5X">3X-4X-5X</option>
@@ -1927,7 +1958,7 @@
           if (['trimmed', 'full'].includes(d.playbackMode)) state.playbackMode = d.playbackMode;
           if (['desc', 'asc', 'manual'].includes(d.sortMode)) state.sortMode = d.sortMode;
           if (typeof d.shuffle === 'boolean') state.shuffle = d.shuffle;
-          if (['All', '4-5-4X-5X', '4X-5X', '4-5', '3-4-5-3X-4X-5X', '3-4-5', '3X-4X-5X'].includes(d.shuffleFilter)) {
+          if (['All', '4-5-4X-5X', '4X-5X', '4-5', '4-4X', '5-5X', '3-4-5-3X-4X-5X', '3-4-5', '3X-4X-5X'].includes(d.shuffleFilter)) {
             state.shuffleFilter = d.shuffleFilter;
           }
           if (['off', 'all', 'one'].includes(d.repeatMode)) state.repeatMode = d.repeatMode;
@@ -2340,6 +2371,8 @@
 
       function stopPlayback(clearInfo = false) {
         cancelTransition();
+        stopWatchdogInterval();
+        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
         deckA.pause();
         deckB.pause();
         state.isPlaying = false;
@@ -2390,6 +2423,7 @@
           el.timeStart.textContent = formatTime(clampedTime);
         }
         el.timeEnd.textContent = formatTime(bounds.end);
+        if (state.isPlaying) updateMediaSessionPosition(false);
       }
 
       function matchesShuffleFilter(track, filter) {
@@ -2509,16 +2543,21 @@
           return;
         }
 
-        // Sequential (shuffle off): move the skipped track right after the following track so the order advances cleanly
         if (len <= 2) {
           showToast('Only 2 tracks in playlist — nothing else to swap in.');
           return;
         }
-        const currentId = state.currentIndex >= 0 ? state.tracks[state.currentIndex]?.id : null;
-        const [removed] = state.tracks.splice(skippedIdx, 1);
-        const afterNextIdx = skippedIdx < state.tracks.length ? skippedIdx + 1 : state.tracks.length;
-        state.tracks.splice(afterNextIdx, 0, removed);
-        if (currentId) state.currentIndex = state.tracks.findIndex(t => t.id === currentId);
+        if (state.currentIndex >= 0 && skippedIdx !== state.currentIndex) {
+          const [currentTrack] = state.tracks.splice(state.currentIndex, 1);
+          const newTargetIdx = state.tracks.findIndex(t => t.id === skippedTrack.id);
+          const insertIdx = newTargetIdx >= 0 ? newTargetIdx + 1 : Math.min(skippedIdx, state.tracks.length);
+          state.tracks.splice(insertIdx, 0, currentTrack);
+          state.currentIndex = insertIdx;
+          state.selectedIndex = insertIdx;
+        } else {
+          const [removed] = state.tracks.splice(skippedIdx, 1);
+          state.tracks.push(removed);
+        }
         state.sortMode = 'manual';
         updateSortUI();
         saveSettings();
@@ -2690,32 +2729,88 @@
         }, { once: true });
       }
 
+      let bgWatchdogTimer = null;
+
+      function evaluatePlaybackProgression(sourceDeck = null) {
+        if (!state.isPlaying || state.currentIndex < 0) return;
+
+        const track = state.tracks[state.currentIndex];
+        const deck = sourceDeck || getActiveDeck();
+        if (!track || !deck) return;
+
+        if (audioCtx && audioCtx.state === 'suspended' && !state.isTransitioning) {
+          audioCtx.resume().catch(() => {});
+        }
+
+        const dur = deck.duration;
+        if (!Number.isFinite(dur) || dur <= 0) {
+          if (deck.ended && !state.isTransitioning) {
+            const nextIdx = getNextIndex(false);
+            if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, false);
+            else stopPlayback(false);
+          }
+          return;
+        }
+
+        const bounds = getPlaybackBounds(track, dur);
+        const segLen = Math.max(0.1, bounds.end - bounds.start);
+        updateActiveTimeline(track, dur, deck.currentTime);
+
+        if (!state.isTransitioning) {
+          const effFade = state.crossfadeSec > 0 ? Math.min(state.crossfadeSec, segLen * 0.5) : 0;
+          const remaining = bounds.end - deck.currentTime;
+          if (effFade > 0 && remaining <= effFade && remaining > 0.05) {
+            const nextIdx = getNextIndex(false);
+            if (nextIdx !== -1) triggerCrossfade(nextIdx, false);
+          } else if (deck.currentTime >= bounds.end - 0.12 || deck.ended) {
+            const nextIdx = getNextIndex(false);
+            if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, false);
+            else stopPlayback(false);
+          }
+        }
+      }
+
+      function startWatchdogInterval() {
+        if (bgWatchdogTimer) clearInterval(bgWatchdogTimer);
+        bgWatchdogTimer = setInterval(() => {
+          if (state.isPlaying) {
+            evaluatePlaybackProgression(getActiveDeck());
+          }
+        }, 450);
+      }
+
+      function stopWatchdogInterval() {
+        if (bgWatchdogTimer) {
+          clearInterval(bgWatchdogTimer);
+          bgWatchdogTimer = null;
+        }
+      }
+
+      function bindDeckEvents(deck, deckName) {
+        deck.addEventListener('timeupdate', () => {
+          if (state.activeDeck === deckName && state.isPlaying) {
+            evaluatePlaybackProgression(deck);
+          }
+        });
+        deck.addEventListener('ended', () => {
+          if (state.activeDeck === deckName && state.isPlaying && !state.isTransitioning) {
+            const nextIdx = getNextIndex(false);
+            if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, false);
+            else stopPlayback(false);
+          }
+        });
+      }
+
+      bindDeckEvents(deckA, 'A');
+      bindDeckEvents(deckB, 'B');
+
       function startMonitorLoop() {
         if (state.rafId) cancelAnimationFrame(state.rafId);
+        startWatchdogInterval();
 
         const tick = () => {
           if (!state.isPlaying || state.currentIndex < 0) return;
-
-          const track = state.tracks[state.currentIndex];
-          const deck = getActiveDeck();
-          if (track && deck && Number.isFinite(deck.duration) && deck.duration > 0) {
-            const bounds = getPlaybackBounds(track, deck.duration);
-            const segLen = Math.max(0.1, bounds.end - bounds.start);
-            updateActiveTimeline(track, deck.duration, deck.currentTime);
-
-            if (!state.isTransitioning) {
-              const effFade = state.crossfadeSec > 0 ? Math.min(state.crossfadeSec, segLen * 0.5) : 0;
-              const remaining = bounds.end - deck.currentTime;
-              if (effFade > 0 && remaining <= effFade && remaining > 0.08) {
-                const nextIdx = getNextIndex(false);
-                if (nextIdx !== -1) triggerCrossfade(nextIdx, false);
-              } else if (deck.currentTime >= bounds.end - 0.08 || deck.ended) {
-                const nextIdx = getNextIndex(false);
-                if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, false);
-                else stopPlayback(false);
-              }
-            }
-          }
+          evaluatePlaybackProgression(getActiveDeck());
           state.rafId = requestAnimationFrame(tick);
         };
 
@@ -2740,17 +2835,18 @@
         if (el.ovSongTitle) el.ovSongTitle.textContent = cur ? (cur.cleanTitle || cur.originalName) : 'No track playing';
         if (el.ovNextName) el.ovNextName.textContent = nextText;
         if (el.mainNextName) el.mainNextName.textContent = nextText;
+        updateMediaSessionMetadata();
       }
 
       function updateFolderUI() {
         if (state.folderName) {
-          el.folderBtnLabel.textContent = 'Select Music';
+          el.folderBtnLabel.textContent = 'Folder';
           el.folderChip.style.display = 'inline-flex';
           el.folderChipName.textContent = state.folderName;
           el.folderChip.classList.toggle('needs-perm', state.needsPermission);
           el.folderPermBadge.style.display = state.needsPermission ? '' : 'none';
         } else {
-          el.folderBtnLabel.textContent = 'Select Music';
+          el.folderBtnLabel.textContent = 'Folder';
           el.folderChip.style.display = 'none';
         }
       }
@@ -2763,6 +2859,13 @@
       function updatePlayPauseUI() {
         el.iconPlay.style.display = state.isPlaying ? 'none' : '';
         el.iconPause.style.display = state.isPlaying ? '' : 'none';
+        updateMediaSessionPlaybackState();
+        if (state.isPlaying) {
+          requestWakeLock();
+          updateMediaSessionPosition(true);
+        } else {
+          releaseWakeLock();
+        }
         renderPlaylist();
       }
 
@@ -2773,15 +2876,15 @@
 
       function updateSortUI() {
         if (state.sortMode === 'desc') {
-          el.sortLabel.textContent = 'Z–A (9→0)';
+          el.btnSort.title = 'Sort: Z–A (9→0)';
           el.sortArrow.style.transform = 'rotate(0deg)';
           el.btnSort.classList.add('btn-active');
         } else if (state.sortMode === 'asc') {
-          el.sortLabel.textContent = 'A–Z (0→9)';
+          el.btnSort.title = 'Sort: A–Z (0→9)';
           el.sortArrow.style.transform = 'rotate(180deg)';
           el.btnSort.classList.add('btn-active');
         } else {
-          el.sortLabel.textContent = 'Manual';
+          el.btnSort.title = 'Sort: Manual';
           el.sortArrow.style.transform = 'rotate(0deg)';
           el.btnSort.classList.remove('btn-active');
         }
@@ -2892,14 +2995,7 @@
             () => moveTrack(idx, Math.min(state.tracks.length - 1, idx + 1))
           );
 
-          const btnRemove = document.createElement('button');
-          btnRemove.type = 'button';
-          btnRemove.className = 'act-btn remove';
-          btnRemove.title = 'Remove from playlist (original file untouched)';
-          btnRemove.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-          btnRemove.addEventListener('click', (e) => { e.stopPropagation(); removeTrack(idx); });
-
-          actWrap.append(handle, btnPlayNext, btnUp, btnDown, btnRemove);
+          actWrap.append(handle, btnPlayNext, btnUp, btnDown);
           tdAct.appendChild(actWrap);
           tr.append(tdIdx, tdTitle, tdAct);
 
@@ -3297,6 +3393,7 @@
 
       let ovSkipNextLastTapTime = 0;
       if (el.ovBtnSkipNext) {
+        el.ovBtnSkipNext.title = 'Skip the Up Next song (double-tap)';
         el.ovBtnSkipNext.addEventListener('click', (e) => {
           e.stopPropagation();
           const now = Date.now();
@@ -3306,12 +3403,6 @@
           } else {
             ovSkipNextLastTapTime = now;
           }
-        });
-
-        el.ovBtnSkipNext.addEventListener('dblclick', (e) => {
-          e.stopPropagation();
-          ovSkipNextLastTapTime = 0;
-          skipUpNextSong();
         });
       }
 
@@ -3374,9 +3465,156 @@
         cancelTransition();
         deck.currentTime = target;
         updateActiveTimeline(track, deck.duration, target);
+        updateMediaSessionPosition(true);
       };
       el.progressSlider.addEventListener('change', commitSeek);
       el.progressSlider.addEventListener('pointerup', commitSeek);
+
+      /* ============================================================
+         11B. MEDIA SESSION API & SCREEN WAKE LOCK (V9.8.3)
+         ============================================================ */
+      let wakeLockSentinel = null;
+      let lastPositionStateUpdate = 0;
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        if (!state.isPlaying) return;
+        if (document.visibilityState !== 'visible') return;
+        if (wakeLockSentinel && !wakeLockSentinel.released) return;
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } catch (err) {
+          // Silently ignore (e.g., low battery saver or unsupported browser context)
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          try {
+            await wakeLockSentinel.release();
+          } catch {}
+          wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.isPlaying) {
+          requestWakeLock();
+          evaluatePlaybackProgression(getActiveDeck());
+          updateMediaSessionPosition(true);
+        } else if (document.visibilityState === 'hidden' && state.isPlaying) {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          startWatchdogInterval();
+        }
+      });
+
+      function updateMediaSessionMetadata() {
+        if (!('mediaSession' in navigator) || typeof MediaMetadata !== 'function') return;
+        const track = state.currentIndex >= 0 ? state.tracks[state.currentIndex] : null;
+        if (!track) {
+          navigator.mediaSession.metadata = null;
+          return;
+        }
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.cleanTitle || track.originalName,
+            artist: 'DJ Hitzzz',
+            album: state.folderName || 'Hitzzz Music Player'
+          });
+        } catch {}
+      }
+
+      function updateMediaSessionPlaybackState() {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : (state.currentIndex >= 0 ? 'paused' : 'none');
+        } catch {}
+      }
+
+      function updateMediaSessionPosition(force = false) {
+        if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+        const now = Date.now();
+        if (!force && now - lastPositionStateUpdate < 1000) return;
+        lastPositionStateUpdate = now;
+
+        const track = state.currentIndex >= 0 ? state.tracks[state.currentIndex] : null;
+        const deck = getActiveDeck();
+        if (!track || !deck || !Number.isFinite(deck.duration) || deck.duration <= 0) return;
+
+        try {
+          const bounds = getPlaybackBounds(track, deck.duration);
+          const duration = Math.max(0.1, bounds.end - bounds.start);
+          const position = Math.max(0, Math.min(duration, deck.currentTime - bounds.start));
+          navigator.mediaSession.setPositionState({
+            duration,
+            playbackRate: deck.playbackRate || 1,
+            position
+          });
+        } catch {}
+      }
+
+      function setupMediaSessionHandlers() {
+        if (!('mediaSession' in navigator)) return;
+        const safeSet = (action, handler) => {
+          try { navigator.mediaSession.setActionHandler(action, handler); } catch {}
+        };
+
+        safeSet('play', async () => {
+          await ensureAudioResumed();
+          if (state.tracks.length === 0) return;
+          if (state.currentIndex === -1) {
+            playTrackAtIndex(state.selectedIndex >= 0 ? state.selectedIndex : 0, true, false);
+            return;
+          }
+          if (!state.isPlaying) {
+            try {
+              await getActiveDeck().play();
+              state.isPlaying = true;
+              updatePlayPauseUI();
+              startMonitorLoop();
+            } catch {}
+          }
+        });
+
+        safeSet('pause', () => {
+          if (state.isPlaying) {
+            cancelTransition();
+            getActiveDeck().pause();
+            state.isPlaying = false;
+            updatePlayPauseUI();
+          }
+        });
+
+        safeSet('previoustrack', () => {
+          if (state.tracks.length === 0) return;
+          const prevIdx = getPrevIndex();
+          if (prevIdx !== -1) playTrackAtIndex(prevIdx, true, state.crossfadeSec > 0);
+        });
+
+        safeSet('nexttrack', () => {
+          if (state.tracks.length === 0) return;
+          const nextIdx = getNextIndex(true);
+          if (nextIdx !== -1) playTrackAtIndex(nextIdx, true, state.crossfadeSec > 0);
+        });
+
+        safeSet('seekto', (details) => {
+          if (!details || details.seekTime == null || state.currentIndex < 0) return;
+          const track = state.tracks[state.currentIndex];
+          const deck = getActiveDeck();
+          if (!track || !deck || !Number.isFinite(deck.duration) || deck.duration <= 0) return;
+          const bounds = getPlaybackBounds(track, deck.duration);
+          const target = Math.max(bounds.start, Math.min(bounds.end, bounds.start + details.seekTime));
+          cancelTransition();
+          deck.currentTime = target;
+          updateActiveTimeline(track, deck.duration, target);
+          updateMediaSessionPosition(true);
+        });
+      }
 
       /* ============================================================
          12. BOOT (NO AUTO-REFRESH OR POLLING)
@@ -3395,25 +3633,22 @@
         updateShuffleRepeatUI();
         updateFolderUI();
         updateCountBadge();
+        setupMediaSessionHandlers();
         restoreFolderHandle();
       }
 
+      // PWA Service Worker Registration (relative path for GitHub Pages subpaths)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service worker registration failed:', err);
+          });
+        });
+      }
+
+
       init();
     })();
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .then((reg) => {
-            console.log('Hitzzz PWA Service Worker registered:', reg.scope);
-          })
-          .catch((err) => {
-            console.warn('Service Worker registration failed:', err);
-          });
-      });
-    }
   </script>
 </body>
 </html>

@@ -1,25 +1,38 @@
 {
-  "name": "Hitzzz Music Player V9.7",
+  "name": "Hitzzz Music Player V9.9",
   "short_name": "Hitzzz Player",
-  "description": "Local MP3 music player PWA with custom EQ, crossfade, volume leveling, and Now Playing overlay.",
+  "description": "Local MP3 music player with custom 5-band EQ, crossfade, trimmed cue playback, shuffle prefix filters, and DJ Hitzzz overlay.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#090b10",
   "theme_color": "#090b10",
+  "categories": ["music", "entertainment"],
   "icons": [
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
